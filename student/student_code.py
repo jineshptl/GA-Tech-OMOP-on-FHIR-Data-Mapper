@@ -37,7 +37,7 @@ patient_1.json file, but it will be generated when the resource is requested. Wh
 returned for the US Core Race's coding in this case? (Case Sensitive!)
 '''
 def question_1():
-    answer: str = "" # Set your answer here.
+    answer: str = "UNK" # Set your answer here.
     return answer
 
 '''
@@ -48,15 +48,15 @@ vocabulary. Post all three to the OMOPonFHIR Server. Which of the two OMOP CDM t
 in? (Case Sensitive! Use all lower case.)
 '''
 def question_2_observation_1():
-    answer: str = "" # Set your answer here.
+    answer: str = "measurement" # Set your answer here.
     return answer
 
 def question_2_observation_2():
-    answer: str = "" # Set your answer here.
+    answer: str = "measurement" # Set your answer here.
     return answer
 
 def question_2_observation_3():
-    answer: str = "" # Set your answer here.
+    answer: str = "observation" # Set your answer here.
     return answer
 
 '''
@@ -67,7 +67,7 @@ with what field when requested back from the server? (Answer with the full strin
 exactly as it is given. Case Sensitive!)
 '''
 def question_3():
-    answer: str = "" # Set your answer here.
+    answer: str = "valueString" # Set your answer here.
     return answer
 
 '''
@@ -76,7 +76,7 @@ Moving to the two MedicationStatement resources, post both to the FHIR Server if
 OMOP CDM table are they populated into? (Case Sensitive! Use all lowercase.)
 '''
 def question_4():
-    answer: str = "" # Set your answer here.
+    answer: str = "drug_exposure" # Set your answer here.
     return answer
 
 ### Data Model Exercises
@@ -101,7 +101,11 @@ A number as a float or None if no value exists.
 None
 '''
 def get_measurement_value(t_measurement_row):
-    pass
+    value_as_number_index = 8
+    value = t_measurement_row[value_as_number_index]
+    if value is not None:
+        return float(value)
+    return None
 
 '''
 # Exercise 2 - Get Patient Full Name
@@ -117,7 +121,11 @@ Example:
 "John Doe"
 '''
 def get_patient_name(t_f_person_row):
-    pass
+    family_name_index = 1
+    given_name_index = 2
+    family_name = t_f_person_row[family_name_index]
+    given_name = t_f_person_row[given_name_index]
+    return f"{given_name} {family_name}"
 
 '''
 # Exercise 3 - Get Patient Gender as String
@@ -137,7 +145,22 @@ Example:
 "MALE"
 '''
 def get_patient_gender_as_string(joined_row, keys):
-    pass
+    candidate_cols = [
+        "concept_name",
+        "gender_concept_name",
+        "gender",
+        "gender_source_value",
+        "concept_code"
+    ]
+
+    for col in candidate_cols:
+        if col in keys:
+            idx = get_column_index(col, keys)
+            val = joined_row[idx]
+            if val is not None:
+                return str(val).upper()
+
+    return "UNKNOWN"
 
 # Helper function for getting the index of a given column dynamically.
 def get_column_index(column_name: str, keys):
